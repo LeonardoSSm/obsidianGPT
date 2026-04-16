@@ -1,0 +1,20 @@
+{
+  "name": "@obsidian-vault-bridge/application",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@obsidian-vault-bridge/search-index": "0.1.0",
+    "@obsidian-vault-bridge/shared-types": "0.1.0",
+    "@obsidian-vault-bridge/template-engine": "0.1.0",
+    "@obsidian-vault-bridge/vault-fs": "0.1.0"
+  }
+}

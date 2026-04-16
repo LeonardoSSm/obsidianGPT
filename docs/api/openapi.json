@@ -1,0 +1,3 @@
+{
+  "note": "The source of truth for the generated OpenAPI shape lives in apps/vault-api/src/openapi.ts and is served at GET /api/openapi.json."
+}

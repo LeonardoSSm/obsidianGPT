@@ -1,0 +1,18 @@
+{
+  "name": "@obsidian-vault-bridge/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "ovb": "./dist/main.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run",
+    "dev": "node dist/main.js"
+  },
+  "dependencies": {
+    "@obsidian-vault-bridge/application": "0.1.0",
+    "@obsidian-vault-bridge/vault-fs": "0.1.0"
+  }
+}

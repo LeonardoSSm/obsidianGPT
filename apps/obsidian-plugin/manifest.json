@@ -1,0 +1,9 @@
+{
+  "id": "obsidian-vault-bridge",
+  "name": "Obsidian Vault Bridge",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Local-first bridge between Obsidian and controlled external interfaces.",
+  "author": "obsidian-vault-bridge",
+  "isDesktopOnly": true
+}

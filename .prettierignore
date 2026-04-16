@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+package-lock.json
+*.tsbuildinfo
+AGENTS_Obsidian_Vault_Bridge.md
+Especificacao_Codex_Obsidian_ChatGPT_Vault_Bridge.md
+

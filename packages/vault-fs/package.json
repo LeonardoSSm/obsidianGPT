@@ -1,0 +1,21 @@
+{
+  "name": "@obsidian-vault-bridge/vault-fs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@obsidian-vault-bridge/audit": "0.1.0",
+    "@obsidian-vault-bridge/domain": "0.1.0",
+    "@obsidian-vault-bridge/markdown-engine": "0.1.0",
+    "@obsidian-vault-bridge/security": "0.1.0",
+    "@obsidian-vault-bridge/shared-types": "0.1.0"
+  }
+}

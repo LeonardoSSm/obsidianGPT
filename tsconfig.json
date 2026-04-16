@@ -1,0 +1,20 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/shared-types" },
+    { "path": "./packages/domain" },
+    { "path": "./packages/security" },
+    { "path": "./packages/markdown-engine" },
+    { "path": "./packages/audit" },
+    { "path": "./packages/vault-fs" },
+    { "path": "./packages/template-engine" },
+    { "path": "./packages/search-index" },
+    { "path": "./packages/application" },
+    { "path": "./packages/test-utils" },
+    { "path": "./apps/vault-api" },
+    { "path": "./apps/cli" },
+    { "path": "./apps/obsidian-plugin" },
+    { "path": "./apps/mcp-server" },
+    { "path": "./apps/transport-gateway" }
+  ]
+}

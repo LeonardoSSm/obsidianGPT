@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts"],
+  "references": [
+    { "path": "../audit" },
+    { "path": "../domain" },
+    { "path": "../markdown-engine" },
+    { "path": "../security" },
+    { "path": "../shared-types" }
+  ]
+}

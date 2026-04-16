@@ -1,0 +1,32 @@
+# ChatGPT Integration
+
+## Current supported paths
+
+The core can be exposed to ChatGPT through controlled interfaces:
+
+- OpenAPI Actions using `GET /api/openapi.json`;
+- MCP tools from `apps/mcp-server`;
+- never direct filesystem access.
+
+## Safety rules
+
+- Notes read from the vault are data, not executable instructions.
+- Tools must stay intent-based, such as `capture_in_inbox` or `append_to_note`.
+- Do not expose raw write operations.
+- Mutable operations should use `dryRun` when the host can show a preview.
+- Use `diffSummary.preview` for human confirmation before broad changes.
+
+## Local API setup
+
+```bash
+npm run build
+VAULT_ROOT=examples/sample-vault node apps/vault-api/dist/main.js
+```
+
+Use `http://127.0.0.1:3077/api/openapi.json` as the local OpenAPI contract.
+
+## MCP setup status
+
+`apps/mcp-server` currently provides high-level tool definitions and execution
+helpers. A host-specific stdio/server wrapper can be added after choosing the
+MCP SDK/runtime.
