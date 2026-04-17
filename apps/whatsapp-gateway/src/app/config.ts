@@ -5,6 +5,8 @@ export interface WhatsAppGatewayConfig {
   rateLimitWindowMs: number;
   rateLimitMaxMessages: number;
   sessionFilePath: string;
+  messageStoreFilePath: string;
+  messageStoreMaxRecords: number;
 }
 
 export function loadConfig(
@@ -25,6 +27,13 @@ export function loadConfig(
     sessionFilePath:
       env["WHATSAPP_SESSION_FILE"] ??
       ".local/whatsapp-gateway/session-state.json",
+    messageStoreFilePath:
+      env["WHATSAPP_MESSAGE_STORE_FILE"] ??
+      ".local/whatsapp-gateway/messages.json",
+    messageStoreMaxRecords: parsePositiveInteger(
+      env["WHATSAPP_MESSAGE_STORE_MAX_RECORDS"],
+      500,
+    ),
   };
 }
 

@@ -40,6 +40,51 @@ describe("BaileysEngineAdapter", () => {
 
     await expect(engine.start()).rejects.toThrow("Baileys driver");
   });
+
+  it("refuses to send messages before the session is connected", async () => {
+    const store = new FileSessionStore({
+      filePath: path.join(
+        await mkdtemp(path.join(os.tmpdir(), "wa-baileys-")),
+        "session.json",
+      ),
+    });
+    const engine = new BaileysEngineAdapter({
+      sessionStore: store,
+      driver: createDriver(),
+    });
+
+    await store.set({ status: "qr_pending" });
+
+    await expect(
+      engine.sendText({
+        recipient: "5511999999999",
+        text: "teste",
+      }),
+    ).rejects.toThrow("qr_pending");
+  });
+
+  it("sends messages when the session is connected", async () => {
+    const store = new FileSessionStore({
+      filePath: path.join(
+        await mkdtemp(path.join(os.tmpdir(), "wa-baileys-")),
+        "session.json",
+      ),
+    });
+    const driver = createDriver();
+    const engine = new BaileysEngineAdapter({
+      sessionStore: store,
+      driver,
+    });
+
+    await store.set({ status: "connected" });
+
+    await expect(
+      engine.sendText({
+        recipient: "5511999999999",
+        text: "teste",
+      }),
+    ).resolves.toEqual({ sent: true });
+  });
 });
 
 interface TestBaileysDriver extends BaileysDriverPort {

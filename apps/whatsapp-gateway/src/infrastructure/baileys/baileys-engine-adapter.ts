@@ -21,21 +21,27 @@ export interface BaileysDriverPort {
 export interface BaileysEngineAdapterOptions {
   sessionStore: FileSessionStore;
   driver?: BaileysDriverPort;
+  connectedStatuses?: SessionStatus[];
 }
 
 export class BaileysEngineAdapter implements WhatsAppEnginePort {
   private readonly sessionStore: FileSessionStore;
   private readonly driver: BaileysDriverPort | undefined;
+  private readonly connectedStatuses: Set<SessionStatus>;
   private readonly messageHandlers: Array<
     (message: IncomingMessage) => Promise<void>
   > = [];
   private readonly connectionHandlers: Array<
     (event: ConnectionEvent) => Promise<void>
   > = [];
+  private driverBound = false;
 
   constructor(options: BaileysEngineAdapterOptions) {
     this.sessionStore = options.sessionStore;
     this.driver = options.driver;
+    this.connectedStatuses = new Set(
+      options.connectedStatuses ?? ["connected"],
+    );
   }
 
   async start(): Promise<void> {
@@ -67,10 +73,12 @@ export class BaileysEngineAdapter implements WhatsAppEnginePort {
   }
 
   async sendText(input: SendTextInput): Promise<SendMessageResult> {
+    await this.assertConnectedForSend();
     return this.requireDriver().sendText(input);
   }
 
   async sendMedia(input: SendMediaInput): Promise<SendMessageResult> {
+    await this.assertConnectedForSend();
     return this.requireDriver().sendMedia(input);
   }
 
@@ -83,6 +91,11 @@ export class BaileysEngineAdapter implements WhatsAppEnginePort {
   }
 
   private bindDriver(driver: BaileysDriverPort): void {
+    if (this.driverBound) {
+      return;
+    }
+
+    this.driverBound = true;
     driver.onMessage(async (message) => {
       await Promise.all(
         this.messageHandlers.map((handler) => handler(message)),
@@ -108,5 +121,14 @@ export class BaileysEngineAdapter implements WhatsAppEnginePort {
     }
 
     return this.driver;
+  }
+
+  private async assertConnectedForSend(): Promise<void> {
+    const status = await this.getSessionStatus();
+    if (!this.connectedStatuses.has(status)) {
+      throw new Error(
+        `Cannot send WhatsApp message while session is ${status}`,
+      );
+    }
   }
 }

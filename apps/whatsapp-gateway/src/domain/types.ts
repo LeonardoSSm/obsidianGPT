@@ -64,6 +64,7 @@ export interface WhatsAppEnginePort {
 
 export interface CoreBridgePort {
   captureText(input: CaptureTextInput): Promise<CoreCommandResult>;
+  captureMedia(input: CaptureMediaInput): Promise<CoreCommandResult>;
   searchNotes(input: SearchNotesInput): Promise<CoreCommandResult>;
   summarize(input: SummarizeInput): Promise<CoreCommandResult>;
   createNote(input: CreateNoteInput): Promise<CoreCommandResult>;
@@ -74,6 +75,13 @@ export interface CaptureTextInput {
   content: string;
   sender: string;
   messageId: string;
+}
+
+export interface CaptureMediaInput {
+  sender: string;
+  messageId: string;
+  caption?: string;
+  media: InboundMediaReference;
 }
 
 export interface SearchNotesInput {

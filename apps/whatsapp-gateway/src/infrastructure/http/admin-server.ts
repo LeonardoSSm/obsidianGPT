@@ -1,9 +1,11 @@
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import { URL } from "node:url";
 import type { WhatsAppEnginePort } from "../../domain/types.js";
+import type { MessageRecordStore } from "../../application/message-record-store.js";
 
 export interface AdminServerOptions {
   engine: WhatsAppEnginePort;
+  messageStore?: MessageRecordStore;
   port?: number;
 }
 
@@ -11,7 +13,13 @@ export function createWhatsAppAdminServer(options: AdminServerOptions) {
   const metrics = new WhatsAppGatewayMetrics();
 
   return http.createServer((request, response) => {
-    void handleRequest(request, response, options.engine, metrics);
+    void handleRequest(
+      request,
+      response,
+      options.engine,
+      options.messageStore,
+      metrics,
+    );
   });
 }
 
@@ -25,6 +33,7 @@ async function handleRequest(
   request: IncomingMessage,
   response: ServerResponse,
   engine: WhatsAppEnginePort,
+  messageStore: MessageRecordStore | undefined,
   metrics: WhatsAppGatewayMetrics,
 ): Promise<void> {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
@@ -81,6 +90,37 @@ async function handleRequest(
       return;
     }
 
+    if (routeKey === "GET /messages/recent") {
+      if (messageStore === undefined) {
+        sendJson(response, 200, {
+          success: true,
+          result: [],
+        });
+        return;
+      }
+
+      sendJson(response, 200, {
+        success: true,
+        result: await messageStore.recent(
+          optionalPositiveInteger(url, "limit"),
+        ),
+      });
+      return;
+    }
+
+    if (routeKey === "POST /messages/send") {
+      const body = await readJsonBody(request);
+      const result = await engine.sendText({
+        recipient: requiredString(body, "recipient"),
+        text: requiredString(body, "text"),
+      });
+      sendJson(response, 200, {
+        success: true,
+        result,
+      });
+      return;
+    }
+
     sendJson(response, 404, {
       success: false,
       error: {
@@ -109,6 +149,59 @@ function sendJson(
     "content-type": "application/json; charset=utf-8",
   });
   response.end(JSON.stringify(payload));
+}
+
+async function readJsonBody(request: IncomingMessage): Promise<JsonRecord> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+
+  for await (const chunk of request) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buffer.byteLength;
+
+    if (size > 64 * 1024) {
+      throw new Error("Request body is too large");
+    }
+
+    chunks.push(buffer);
+  }
+
+  const raw = Buffer.concat(chunks).toString("utf8");
+  const parsed = raw.length === 0 ? {} : JSON.parse(raw);
+  if (!isRecord(parsed)) {
+    throw new Error("Request body must be a JSON object");
+  }
+
+  return parsed;
+}
+
+type JsonRecord = Record<string, unknown>;
+
+function requiredString(body: JsonRecord, key: string): string {
+  const value = body[key];
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new Error(`Field "${key}" must be a non-empty string`);
+  }
+
+  return value;
+}
+
+function optionalPositiveInteger(url: URL, key: string): number | undefined {
+  const value = url.searchParams.get(key);
+  if (value === null || value.trim().length === 0) {
+    return undefined;
+  }
+
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new Error(`Query "${key}" must be a positive integer`);
+  }
+
+  return parsed;
+}
+
+function isRecord(value: unknown): value is JsonRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 class WhatsAppGatewayMetrics {

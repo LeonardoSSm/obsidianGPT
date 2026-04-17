@@ -12,6 +12,11 @@ Para o caminho self-hosted, `apps/whatsapp-gateway` define a porta
 instala Baileys como dependencia obrigatoria neste lote; a engine real deve ser
 plugada nessa porta.
 
+O gateway self-hosted tambem mantem metadados recentes de mensagens em store
+local, deduplica por id, aplica allowlist/rate limit e bloqueia envio enquanto a
+sessao nao estiver conectada. Midia recebida e encaminhada ao core como metadado
+seguro; download e storage temporario ficam para o lote de midia.
+
 ## Regras obrigatorias
 
 - validar assinatura do webhook;
@@ -21,6 +26,7 @@ plugada nessa porta.
 - usar idempotencia por id de mensagem;
 - nunca chamar filesystem diretamente;
 - chamar application/API por intencoes controladas.
+- bloquear envio fora do estado de sessao apropriado.
 
 ## Fluxo esperado
 

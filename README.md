@@ -92,7 +92,7 @@ instalado no ambiente.
 - Fila persistente simples para mensagens de transporte.
 - WhatsApp Cloud adapter opcional mapeando webhook para `TransportMessage`.
 - `whatsapp-gateway` self-hosted com portas, parser, allowlist, rate limit,
-  sessão local e API admin.
+  sessao local, deduplicacao persistente, historico recente e API admin.
 
 ## Exemplo rapido
 
@@ -121,5 +121,6 @@ console.log(note.frontmatter.title);
    escolhida.
 2. Plugar a dependencia Baileys real atras de `WhatsAppEnginePort`.
 3. Validar assinatura real do WhatsApp Cloud API no adapter opcional.
-4. Adicionar testes E2E com API + plugin real em um vault temporario.
-5. Criar empacotamento de release para instalar o plugin no Obsidian.
+4. Implementar download seguro de midia para storage temporario protegido.
+5. Adicionar testes E2E com API + plugin real em um vault temporario.
+6. Criar empacotamento de release para instalar o plugin no Obsidian.

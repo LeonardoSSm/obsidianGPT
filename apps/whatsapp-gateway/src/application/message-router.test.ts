@@ -4,6 +4,10 @@ import type {
   IncomingMessage,
   WhatsAppEnginePort,
 } from "../domain/types.js";
+import {
+  NoopMessageRecordStore,
+  type ProcessedMessageRecord,
+} from "./message-record-store.js";
 import { WhatsAppMessageRouter } from "./message-router.js";
 import { AllowlistAuthorizer, InMemorySenderRateLimiter } from "./security.js";
 
@@ -56,6 +60,71 @@ describe("WhatsAppMessageRouter", () => {
     ]);
   });
 
+  it("deduplicates messages through the configured message store", async () => {
+    const messageStore = new InMemoryMessageStore();
+    const calls: unknown[] = [];
+    const router = createRouter({
+      messageStore,
+      core: {
+        ...coreStub(),
+        async captureText(input) {
+          calls.push(input);
+          return {
+            ok: true,
+            message: "captured",
+          };
+        },
+      },
+    });
+
+    await router.handle(message({ text: "ideia solta" }));
+    const duplicate = await router.handle(message({ text: "ideia solta" }));
+
+    expect(duplicate.text).toBe("Mensagem ja processada.");
+    expect(calls).toHaveLength(1);
+  });
+
+  it("routes media metadata to the core bridge", async () => {
+    const calls: unknown[] = [];
+    const router = createRouter({
+      core: {
+        ...coreStub(),
+        async captureMedia(input) {
+          calls.push(input);
+          return {
+            ok: true,
+            message: "media captured",
+          };
+        },
+      },
+    });
+
+    const output = await router.handle(
+      message({
+        text: "recibo",
+        media: {
+          kind: "document",
+          mimeType: "application/pdf",
+          fileName: "invoice.pdf",
+        },
+      }),
+    );
+
+    expect(output.text).toBe("media captured");
+    expect(calls).toEqual([
+      {
+        sender: "5511999999999",
+        messageId: "msg-1",
+        caption: "recibo",
+        media: {
+          kind: "document",
+          mimeType: "application/pdf",
+          fileName: "invoice.pdf",
+        },
+      },
+    ]);
+  });
+
   it("reads status through the engine port", async () => {
     const router = createRouter({
       engine: {
@@ -78,6 +147,7 @@ function createRouter(
     maxMessages?: number;
     core?: CoreBridgePort;
     engine?: WhatsAppEnginePort;
+    messageStore?: InMemoryMessageStore;
   } = {},
 ) {
   return new WhatsAppMessageRouter({
@@ -92,6 +162,8 @@ function createRouter(
       windowMs: 60_000,
       clock: () => 0,
     }),
+    messageStore: options.messageStore ?? new NoopMessageRecordStore(),
+    clock: () => new Date("2026-04-16T00:00:00.000Z"),
   });
 }
 
@@ -109,6 +181,9 @@ function coreStub(): CoreBridgePort {
   return {
     async captureText() {
       return { ok: true, message: "captured" };
+    },
+    async captureMedia() {
+      return { ok: true, message: "media captured" };
     },
     async searchNotes() {
       return { ok: true, message: "results" };
@@ -145,4 +220,16 @@ function engineStub(): WhatsAppEnginePort {
     onMessage() {},
     onConnectionUpdate() {},
   };
+}
+
+class InMemoryMessageStore extends NoopMessageRecordStore {
+  private readonly records = new Map<string, ProcessedMessageRecord>();
+
+  override async has(id: string): Promise<boolean> {
+    return this.records.has(id);
+  }
+
+  override async record(record: ProcessedMessageRecord): Promise<void> {
+    this.records.set(record.id, record);
+  }
 }

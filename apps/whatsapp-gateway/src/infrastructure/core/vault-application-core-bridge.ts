@@ -1,6 +1,7 @@
 import type { VaultApplicationService } from "@obsidian-vault-bridge/application";
 import type {
   AppendToNoteInput,
+  CaptureMediaInput,
   CaptureTextInput,
   CoreBridgePort,
   CoreCommandResult,
@@ -26,6 +27,33 @@ export class VaultApplicationCoreBridge implements CoreBridgePort {
     return {
       ok: true,
       message: `Capturado em ${result.result.path}`,
+      details: result,
+    };
+  }
+
+  async captureMedia(input: CaptureMediaInput): Promise<CoreCommandResult> {
+    const metadata = [
+      `kind: ${input.media.kind}`,
+      ...(input.media.mimeType !== undefined
+        ? [`mimeType: ${input.media.mimeType}`]
+        : []),
+      ...(input.media.fileName !== undefined
+        ? [`fileName: ${input.media.fileName}`]
+        : []),
+      ...(input.media.sizeBytes !== undefined
+        ? [`sizeBytes: ${input.media.sizeBytes}`]
+        : []),
+      ...(input.caption !== undefined ? [`caption: ${input.caption}`] : []),
+    ].join("\n");
+    const result = await this.service.captureInbox({
+      content: `Media received from WhatsApp.\n\n${metadata}`,
+      source: "transport",
+      title: `WhatsApp media ${input.messageId}`,
+    });
+
+    return {
+      ok: true,
+      message: `Midia registrada em ${result.result.path}`,
       details: result,
     };
   }
