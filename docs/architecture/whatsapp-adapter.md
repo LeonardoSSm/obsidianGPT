@@ -9,7 +9,9 @@ funcao de envio configurada pelo host.
 
 Para o caminho self-hosted, `apps/whatsapp-gateway` define a porta
 `WhatsAppEnginePort` e isola Baileys atras de `BaileysDriverPort`. A engine real
-e habilitada com `WHATSAPP_BAILEYS_ENABLED=true`.
+e habilitada com `WHATSAPP_BAILEYS_ENABLED=true`. Quando o WhatsApp rejeitar a
+versao Web embutida no Baileys com `405`, o runtime aceita override por
+`WHATSAPP_BAILEYS_VERSION`.
 
 O gateway self-hosted tambem mantem metadados recentes de mensagens em store
 local, deduplica por id, aplica allowlist/rate limit e bloqueia envio enquanto a

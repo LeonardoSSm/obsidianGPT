@@ -28,6 +28,7 @@ Baileys fica isolado atras de `WhatsAppEnginePort` e `BaileysDriverPort`.
 ```powershell
 $env:VAULT_ROOT = "examples/sample-vault"
 $env:WHATSAPP_BAILEYS_ENABLED = "true"
+$env:WHATSAPP_BAILEYS_VERSION = "2.3000.1031992593"
 $env:WHATSAPP_ALLOWED_SENDERS = "5511999999999"
 npm.cmd run build
 node apps/whatsapp-gateway/dist/main.js
@@ -52,12 +53,18 @@ mensagens enviadas pelo numero autorizado sao roteadas para o core.
 ```powershell
 $env:OBSIDIAN_VAULT_PATH = "C:/Users/seu-usuario/Documents/MeuVault"
 $env:WHATSAPP_BAILEYS_ENABLED = "true"
+$env:WHATSAPP_BAILEYS_VERSION = "2.3000.1031992593"
 $env:WHATSAPP_ALLOWED_SENDERS = "5511999999999"
 docker compose up --build
 ```
 
 O auth state do Baileys fica em `/data/baileys-auth`, dentro do volume
 `whatsapp-data`.
+
+Se o log mostrar `reason":"405"` antes de gerar QR, ajuste
+`WHATSAPP_BAILEYS_VERSION` para uma versao Web mais recente e suba o servico
+novamente. Esse erro normalmente indica que o WhatsApp recusou a versao Web
+embutida no Baileys.
 
 ## Risco conhecido
 

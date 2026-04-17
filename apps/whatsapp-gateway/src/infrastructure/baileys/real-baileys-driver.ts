@@ -16,6 +16,7 @@ import type { BaileysDriverPort } from "./baileys-engine-adapter.js";
 export interface RealBaileysDriverOptions {
   authDir: string;
   reconnect?: boolean;
+  version?: [number, number, number];
 }
 
 type MessageHandler = (message: IncomingMessage) => Promise<void>;
@@ -24,6 +25,7 @@ type ConnectionHandler = (event: ConnectionEvent) => Promise<void>;
 export class RealBaileysDriver implements BaileysDriverPort {
   private readonly authDir: string;
   private readonly reconnect: boolean;
+  private readonly version: [number, number, number] | undefined;
   private socket: WASocket | undefined;
   private started = false;
   private manualStop = false;
@@ -33,6 +35,7 @@ export class RealBaileysDriver implements BaileysDriverPort {
   constructor(options: RealBaileysDriverOptions) {
     this.authDir = options.authDir;
     this.reconnect = options.reconnect ?? true;
+    this.version = options.version;
   }
 
   async start(): Promise<void> {
@@ -87,6 +90,7 @@ export class RealBaileysDriver implements BaileysDriverPort {
     const socket = makeWASocket({
       auth: state,
       printQRInTerminal: false,
+      ...(this.version !== undefined ? { version: this.version } : {}),
     });
 
     this.socket = socket;
@@ -132,10 +136,15 @@ export class RealBaileysDriver implements BaileysDriverPort {
     const shouldReconnect =
       !this.manualStop &&
       this.reconnect &&
-      reason !== DisconnectReason.loggedOut;
+      reason !== DisconnectReason.loggedOut &&
+      reason !== 405;
 
     await this.emitConnection({
-      status: shouldReconnect ? "reconnecting" : "disconnected",
+      status: shouldReconnect
+        ? "reconnecting"
+        : reason === 405
+          ? "failed"
+          : "disconnected",
       reason: String(reason),
     });
 

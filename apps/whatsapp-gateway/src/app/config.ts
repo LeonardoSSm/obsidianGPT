@@ -5,6 +5,7 @@ export interface WhatsAppGatewayConfig {
   baileysEnabled: boolean;
   baileysAutoStart: boolean;
   baileysAuthDir: string;
+  baileysVersion: [number, number, number] | undefined;
   restrictedMode: boolean;
   allowedSenders: string[];
   rateLimitWindowMs: number;
@@ -26,6 +27,7 @@ export function loadConfig(
     baileysAuthDir:
       env["WHATSAPP_BAILEYS_AUTH_DIR"] ??
       ".local/whatsapp-gateway/baileys-auth",
+    baileysVersion: parseBaileysVersion(env["WHATSAPP_BAILEYS_VERSION"]),
     restrictedMode: env["WHATSAPP_RESTRICTED_MODE"] !== "false",
     allowedSenders: parseCsv(env["WHATSAPP_ALLOWED_SENDERS"]),
     rateLimitWindowMs: parsePositiveInteger(
@@ -47,6 +49,26 @@ export function loadConfig(
       500,
     ),
   };
+}
+
+function parseBaileysVersion(
+  value: string | undefined,
+): [number, number, number] | undefined {
+  if (value === undefined || value.trim().length === 0) {
+    return undefined;
+  }
+
+  const parts = value.split(/[,.]/u).map((part) => Number(part.trim()));
+  if (
+    parts.length !== 3 ||
+    parts.some((part) => !Number.isInteger(part) || part < 0)
+  ) {
+    throw new Error(
+      'WHATSAPP_BAILEYS_VERSION must use the format "2.3000.1029560485".',
+    );
+  }
+
+  return [parts[0]!, parts[1]!, parts[2]!];
 }
 
 function parseCsv(value: string | undefined): string[] {

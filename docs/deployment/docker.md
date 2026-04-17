@@ -42,6 +42,9 @@ docker compose up --build
 - `WHATSAPP_RESTRICTED_MODE`: default `true`.
 - `WHATSAPP_BAILEYS_ENABLED`: habilita conexao real via Baileys, default
   `false`.
+- `WHATSAPP_BAILEYS_VERSION`: override opcional da versao Web usada pelo
+  Baileys. Use `2.3000.1031992593` se o log mostrar `reason":"405"` antes do
+  QR.
 
 Dentro dos containers, os servicos usam `HOST=0.0.0.0`. Fora do Docker, o
 default continua `127.0.0.1`.
@@ -72,9 +75,9 @@ curl http://127.0.0.1:3088/health
 ## Observacoes
 
 - Para testar WhatsApp real, defina `WHATSAPP_BAILEYS_ENABLED=true`, suba o
-  compose e abra `http://127.0.0.1:3088/session/qr`. A resposta inclui
-  `qrDataUrl`, que pode ser aberto no navegador e escaneado pelo WhatsApp em
-  Aparelhos conectados.
+  compose com `WHATSAPP_BAILEYS_VERSION=2.3000.1031992593` e abra
+  `http://127.0.0.1:3088/session/qr`. A resposta inclui `qrDataUrl`, que pode
+  ser aberto no navegador e escaneado pelo WhatsApp em Aparelhos conectados.
 - O pacote Baileys atual traz alerta critico transitivo no `npm audit` via
   `libsignal`/`protobufjs`. O app isola essa dependencia no gateway WhatsApp,
   mas o alerta permanece ate correcao upstream.

@@ -26,6 +26,9 @@ const engine = new BaileysEngineAdapter({
     ? {
         driver: new RealBaileysDriver({
           authDir: config.baileysAuthDir,
+          ...(config.baileysVersion !== undefined
+            ? { version: config.baileysVersion }
+            : {}),
         }),
       }
     : {}),

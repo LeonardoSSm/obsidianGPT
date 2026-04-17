@@ -9,6 +9,10 @@ describe("parseWhatsAppCommand", () => {
     expect(
       loadConfig({ WHATSAPP_BAILEYS_ENABLED: "true" }).baileysEnabled,
     ).toBe(true);
+    expect(
+      loadConfig({ WHATSAPP_BAILEYS_VERSION: "2.3000.1031992593" })
+        .baileysVersion,
+    ).toEqual([2, 3000, 1031992593]);
   });
 
   it("parses required command aliases", () => {
