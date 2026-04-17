@@ -1,9 +1,16 @@
 # WhatsApp Adapter Opcional
 
-O adaptador WhatsApp nao faz parte do zero-cost core.
+O adaptador WhatsApp nao faz parte do zero-cost core. Ele existe como modulo
+opcional dentro de `apps/transport-gateway`.
 
-Quando for implementado, deve ficar em modulo proprio e obedecer ao contrato
-`TransportProvider` de `apps/transport-gateway`.
+O `WhatsAppCloudTransportProvider` obedece ao contrato `TransportProvider`,
+converte payloads de webhook para `TransportMessage` e delega resposta para uma
+funcao de envio configurada pelo host.
+
+Para o caminho self-hosted, `apps/whatsapp-gateway` define a porta
+`WhatsAppEnginePort` e isola Baileys atras de `BaileysDriverPort`. O app nao
+instala Baileys como dependencia obrigatoria neste lote; a engine real deve ser
+plugada nessa porta.
 
 ## Regras obrigatorias
 
@@ -24,3 +31,10 @@ Quando for implementado, deve ficar em modulo proprio e obedecer ao contrato
 5. Parsear comando.
 6. Chamar application/API.
 7. Enviar resposta estruturada pelo provider.
+
+## Fora do core atual
+
+- credenciais oficiais;
+- assinatura criptografica do webhook;
+- cliente HTTP real de envio;
+- politicas de custo, opt-in e templates oficiais.

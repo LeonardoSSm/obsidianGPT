@@ -15,6 +15,7 @@
     { "path": "./apps/cli" },
     { "path": "./apps/obsidian-plugin" },
     { "path": "./apps/mcp-server" },
-    { "path": "./apps/transport-gateway" }
+    { "path": "./apps/transport-gateway" },
+    { "path": "./apps/whatsapp-gateway" }
   ]
 }

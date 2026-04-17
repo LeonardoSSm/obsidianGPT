@@ -21,7 +21,8 @@ export type McpToolName =
   | "link_notes"
   | "summarize_note"
   | "create_folder"
-  | "suggest_links";
+  | "suggest_links"
+  | "move_note_to_trash";
 
 export function createMcpToolDefinitions(): McpToolDefinition[] {
   return [
@@ -98,6 +99,11 @@ export function createMcpToolDefinitions(): McpToolDefinition[] {
         type: "number",
       },
     }),
+    tool("move_note_to_trash", "Move a note to logical trash", ["path"], {
+      path: stringSchema(),
+      dryRun: booleanSchema(),
+      confirmationToken: stringSchema(),
+    }),
   ];
 }
 
@@ -172,6 +178,13 @@ export async function executeMcpTool(
       return service.suggestLinks({
         path: requiredString(input, "path"),
         ...optionalNumber(input, "limit"),
+      });
+    case "move_note_to_trash":
+      return service.moveNoteToTrash({
+        path: requiredString(input, "path"),
+        source: "chatgpt",
+        ...optionalBoolean(input, "dryRun"),
+        ...optionalString(input, "confirmationToken"),
       });
   }
 }

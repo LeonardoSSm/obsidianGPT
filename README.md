@@ -21,6 +21,7 @@ apps/
   cli/
   mcp-server/
   transport-gateway/
+  whatsapp-gateway/
 packages/
   shared-types/
   domain/
@@ -85,9 +86,13 @@ instalado no ambiente.
   lixeira com preview.
 - Sugestao de links por heuristica lexical.
 - Daily note via template padrao.
-- MCP tools iniciais de alto nivel.
+- MCP tools de alto nivel com runtime JSON-RPC/stdio minimo.
 - Transport adapter generico com parser, executor de comandos e idempotencia em
   memoria.
+- Fila persistente simples para mensagens de transporte.
+- WhatsApp Cloud adapter opcional mapeando webhook para `TransportMessage`.
+- `whatsapp-gateway` self-hosted com portas, parser, allowlist, rate limit,
+  sessão local e API admin.
 
 ## Exemplo rapido
 
@@ -112,7 +117,9 @@ console.log(note.frontmatter.title);
 
 ## Proximos lotes
 
-1. Plugar runtime MCP/stdio oficial quando a dependencia for escolhida.
-2. Criar filas persistentes para transporte, se necessario.
-3. Implementar WhatsApp adapter apenas como modulo opcional.
+1. Substituir o runtime MCP minimo por SDK oficial, se uma dependencia for
+   escolhida.
+2. Plugar a dependencia Baileys real atras de `WhatsAppEnginePort`.
+3. Validar assinatura real do WhatsApp Cloud API no adapter opcional.
 4. Adicionar testes E2E com API + plugin real em um vault temporario.
+5. Criar empacotamento de release para instalar o plugin no Obsidian.

@@ -27,6 +27,14 @@ Use `http://127.0.0.1:3077/api/openapi.json` as the local OpenAPI contract.
 
 ## MCP setup status
 
-`apps/mcp-server` currently provides high-level tool definitions and execution
-helpers. A host-specific stdio/server wrapper can be added after choosing the
-MCP SDK/runtime.
+`apps/mcp-server` provides high-level tool definitions, execution helpers and a
+minimal JSON-RPC/stdio runtime.
+
+```bash
+npm run build
+VAULT_ROOT=examples/sample-vault node apps/mcp-server/dist/main.js
+```
+
+The wrapper supports `initialize`, `tools/list` and `tools/call`. If an official
+SDK/runtime is adopted, replace the wrapper while keeping the tool registry
+intent-based.
