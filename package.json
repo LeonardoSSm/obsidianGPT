@@ -8,6 +8,9 @@
     "apps/*",
     "packages/*"
   ],
+  "overrides": {
+    "protobufjs": "^7.5.5"
+  },
   "scripts": {
     "build": "tsc -b",
     "test": "vitest run",

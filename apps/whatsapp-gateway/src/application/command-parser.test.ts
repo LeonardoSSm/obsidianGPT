@@ -6,6 +6,9 @@ describe("parseWhatsAppCommand", () => {
   it("keeps a local host default and accepts HOST overrides for containers", () => {
     expect(loadConfig({}).host).toBe("127.0.0.1");
     expect(loadConfig({ HOST: "0.0.0.0" }).host).toBe("0.0.0.0");
+    expect(
+      loadConfig({ WHATSAPP_BAILEYS_ENABLED: "true" }).baileysEnabled,
+    ).toBe(true);
   });
 
   it("parses required command aliases", () => {

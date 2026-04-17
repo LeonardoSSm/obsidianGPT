@@ -1,6 +1,10 @@
 export interface WhatsAppGatewayConfig {
+  vaultRootPath: string;
   host: string;
   port: number;
+  baileysEnabled: boolean;
+  baileysAutoStart: boolean;
+  baileysAuthDir: string;
   restrictedMode: boolean;
   allowedSenders: string[];
   rateLimitWindowMs: number;
@@ -14,8 +18,14 @@ export function loadConfig(
   env: Record<string, string | undefined> = process.env,
 ): WhatsAppGatewayConfig {
   return {
+    vaultRootPath: env["VAULT_ROOT"] ?? "examples/sample-vault",
     host: env["HOST"] ?? "127.0.0.1",
     port: parsePositiveInteger(env["WHATSAPP_GATEWAY_PORT"], 3088),
+    baileysEnabled: env["WHATSAPP_BAILEYS_ENABLED"] === "true",
+    baileysAutoStart: env["WHATSAPP_BAILEYS_AUTO_START"] !== "false",
+    baileysAuthDir:
+      env["WHATSAPP_BAILEYS_AUTH_DIR"] ??
+      ".local/whatsapp-gateway/baileys-auth",
     restrictedMode: env["WHATSAPP_RESTRICTED_MODE"] !== "false",
     allowedSenders: parseCsv(env["WHATSAPP_ALLOWED_SENDERS"]),
     rateLimitWindowMs: parsePositiveInteger(

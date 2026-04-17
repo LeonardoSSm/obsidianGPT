@@ -20,7 +20,11 @@ services:
       target: whatsapp-gateway
     environment:
       HOST: 0.0.0.0
+      VAULT_ROOT: /vault
       WHATSAPP_GATEWAY_PORT: 3088
+      WHATSAPP_BAILEYS_ENABLED: ${WHATSAPP_BAILEYS_ENABLED:-false}
+      WHATSAPP_BAILEYS_AUTO_START: ${WHATSAPP_BAILEYS_AUTO_START:-true}
+      WHATSAPP_BAILEYS_AUTH_DIR: /data/baileys-auth
       WHATSAPP_RESTRICTED_MODE: ${WHATSAPP_RESTRICTED_MODE:-true}
       WHATSAPP_ALLOWED_SENDERS: ${WHATSAPP_ALLOWED_SENDERS:-}
       WHATSAPP_SESSION_FILE: /data/session-state.json
@@ -31,6 +35,7 @@ services:
     ports:
       - "3088:3088"
     volumes:
+      - ${OBSIDIAN_VAULT_PATH:-./examples/sample-vault}:/vault
       - whatsapp-data:/data
     restart: unless-stopped
 

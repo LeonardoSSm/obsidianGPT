@@ -1,5 +1,6 @@
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import { URL } from "node:url";
+import QRCode from "qrcode";
 import type { WhatsAppEnginePort } from "../../domain/types.js";
 import type { MessageRecordStore } from "../../application/message-record-store.js";
 
@@ -63,10 +64,12 @@ async function handleRequest(
     }
 
     if (routeKey === "GET /session/qr") {
+      const qrCode = await engine.getQrCode();
       sendJson(response, 200, {
         success: true,
         result: {
-          qrCode: await engine.getQrCode(),
+          qrCode,
+          qrDataUrl: qrCode === null ? null : await QRCode.toDataURL(qrCode),
         },
       });
       return;

@@ -7,6 +7,7 @@ export * from "./application/message-router.js";
 export * from "./application/security.js";
 export * from "./domain/types.js";
 export * from "./infrastructure/baileys/baileys-engine-adapter.js";
+export * from "./infrastructure/baileys/real-baileys-driver.js";
 export * from "./infrastructure/core/vault-application-core-bridge.js";
 export * from "./infrastructure/http/admin-server.js";
 export * from "./infrastructure/logging/structured-logger.js";

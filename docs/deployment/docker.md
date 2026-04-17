@@ -40,6 +40,8 @@ docker compose up --build
 - `GIT_SNAPSHOT_ENABLED`: ativa snapshots Git no vault, default `false`.
 - `WHATSAPP_ALLOWED_SENDERS`: lista separada por virgula.
 - `WHATSAPP_RESTRICTED_MODE`: default `true`.
+- `WHATSAPP_BAILEYS_ENABLED`: habilita conexao real via Baileys, default
+  `false`.
 
 Dentro dos containers, os servicos usam `HOST=0.0.0.0`. Fora do Docker, o
 default continua `127.0.0.1`.
@@ -69,7 +71,12 @@ curl http://127.0.0.1:3088/health
 
 ## Observacoes
 
-- O adapter Baileys real ainda nao esta plugado; o `whatsapp-gateway` atual
-  expoe a fundacao, sessao, stores e API admin.
+- Para testar WhatsApp real, defina `WHATSAPP_BAILEYS_ENABLED=true`, suba o
+  compose e abra `http://127.0.0.1:3088/session/qr`. A resposta inclui
+  `qrDataUrl`, que pode ser aberto no navegador e escaneado pelo WhatsApp em
+  Aparelhos conectados.
+- O pacote Baileys atual traz alerta critico transitivo no `npm audit` via
+  `libsignal`/`protobufjs`. O app isola essa dependencia no gateway WhatsApp,
+  mas o alerta permanece ate correcao upstream.
 - Para `GIT_SNAPSHOT_ENABLED=true`, o vault montado precisa ser um repositorio
   Git valido e o container precisa conseguir escrever nele.

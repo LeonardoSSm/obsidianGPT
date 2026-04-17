@@ -11,3 +11,4 @@ packages/*/src/**/*.d.ts.map
 !.env.example
 *.log
 *.tmp
+examples/sample-vault/.obsidian/

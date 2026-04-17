@@ -104,7 +104,11 @@ export class BaileysEngineAdapter implements WhatsAppEnginePort {
     driver.onConnectionUpdate(async (event) => {
       await this.sessionStore.set({
         status: event.status,
-        ...(event.qrCode !== undefined ? { qrCode: event.qrCode } : {}),
+        ...(event.status === "connected"
+          ? { qrCode: null }
+          : event.qrCode !== undefined
+            ? { qrCode: event.qrCode }
+            : {}),
         ...(event.reason !== undefined ? { lastError: event.reason } : {}),
       });
       await Promise.all(

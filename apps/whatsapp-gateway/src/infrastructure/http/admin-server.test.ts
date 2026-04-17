@@ -34,6 +34,7 @@ describe("whatsapp admin server", () => {
     expect(health.result.status).toBe("ok");
     expect(status.result.status).toBe("connected");
     expect(qr.result.qrCode).toBe("qr-code");
+    expect(qr.result.qrDataUrl).toContain("data:image/png;base64,");
     expect(metrics.result.totalRequests).toBe(4);
   });
 

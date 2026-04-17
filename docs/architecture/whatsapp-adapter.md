@@ -8,9 +8,8 @@ converte payloads de webhook para `TransportMessage` e delega resposta para uma
 funcao de envio configurada pelo host.
 
 Para o caminho self-hosted, `apps/whatsapp-gateway` define a porta
-`WhatsAppEnginePort` e isola Baileys atras de `BaileysDriverPort`. O app nao
-instala Baileys como dependencia obrigatoria neste lote; a engine real deve ser
-plugada nessa porta.
+`WhatsAppEnginePort` e isola Baileys atras de `BaileysDriverPort`. A engine real
+e habilitada com `WHATSAPP_BAILEYS_ENABLED=true`.
 
 O gateway self-hosted tambem mantem metadados recentes de mensagens em store
 local, deduplica por id, aplica allowlist/rate limit e bloqueia envio enquanto a
@@ -44,3 +43,9 @@ seguro; download e storage temporario ficam para o lote de midia.
 - assinatura criptografica do webhook;
 - cliente HTTP real de envio;
 - politicas de custo, opt-in e templates oficiais.
+
+## Risco de dependencia
+
+O Baileys atual depende de `libsignal` com `protobufjs` vulneravel segundo
+`npm audit`. Essa dependencia deve permanecer isolada no app WhatsApp e ser
+atualizada assim que houver correcao upstream.
