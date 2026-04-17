@@ -51,6 +51,15 @@ O repositorio declara `pnpm-workspace.yaml` e `packageManager: pnpm`, mas os
 scripts tambem funcionam via npm workspaces enquanto `pnpm` nao estiver
 instalado no ambiente.
 
+## Docker
+
+```bash
+docker compose up --build
+```
+
+Por padrao, o compose usa `examples/sample-vault`. Para montar um vault real,
+defina `OBSIDIAN_VAULT_PATH`. Veja [docs/deployment/docker.md](docs/deployment/docker.md).
+
 ## Primeiras capacidades implementadas
 
 - Normalizacao e validacao de paths relativos do vault.

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { loadConfig } from "../app/config.js";
 import { parseWhatsAppCommand } from "./command-parser.js";
 
 describe("parseWhatsAppCommand", () => {
+  it("keeps a local host default and accepts HOST overrides for containers", () => {
+    expect(loadConfig({}).host).toBe("127.0.0.1");
+    expect(loadConfig({ HOST: "0.0.0.0" }).host).toBe("0.0.0.0");
+  });
+
   it("parses required command aliases", () => {
     expect(parseWhatsAppCommand(message("/ping"))).toEqual({ kind: "ping" });
     expect(parseWhatsAppCommand(message("/help"))).toEqual({ kind: "help" });

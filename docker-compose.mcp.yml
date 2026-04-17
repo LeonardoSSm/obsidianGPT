@@ -1,0 +1,11 @@
+services:
+  mcp-server:
+    build:
+      context: .
+      target: mcp-server
+    environment:
+      VAULT_ROOT: /vault
+    volumes:
+      - ${OBSIDIAN_VAULT_PATH:-./examples/sample-vault}:/vault
+    stdin_open: true
+    tty: false

@@ -19,9 +19,10 @@ const messageStore = new FileMessageRecordStore({
 startWhatsAppAdminServer({
   engine,
   messageStore,
+  host: config.host,
   port: config.port,
 });
 
 console.log(
-  `whatsapp-gateway admin listening on http://127.0.0.1:${config.port}`,
+  `whatsapp-gateway admin listening on http://${config.host}:${config.port}`,
 );

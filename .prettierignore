@@ -1,6 +1,9 @@
 node_modules/
 dist/
 coverage/
+Dockerfile
+.dockerignore
+.env.example
 packages/*/src/**/*.js
 packages/*/src/**/*.js.map
 packages/*/src/**/*.d.ts

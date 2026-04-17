@@ -313,12 +313,13 @@ export function createVaultApiServer(options: VaultApiServerOptions) {
 }
 
 export function startVaultApiServer(
-  options: VaultApiServerOptions & { port?: number },
+  options: VaultApiServerOptions & { host?: string; port?: number },
 ) {
   const server = createVaultApiServer(options);
+  const host = options.host ?? "127.0.0.1";
   const port = options.port ?? 3077;
 
-  server.listen(port, "127.0.0.1");
+  server.listen(port, host);
   return server;
 }
 

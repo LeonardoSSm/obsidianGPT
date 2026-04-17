@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTempVault } from "@obsidian-vault-bridge/test-utils";
+import { loadVaultApiRuntimeConfig } from "./config.js";
 import { createVaultApiServer } from "./server.js";
 
 const servers: ReturnType<typeof createVaultApiServer>[] = [];
@@ -23,6 +24,11 @@ afterEach(async () => {
 });
 
 describe("vault-api", () => {
+  it("keeps a local host default and accepts HOST overrides for containers", () => {
+    expect(loadVaultApiRuntimeConfig({}).host).toBe("127.0.0.1");
+    expect(loadVaultApiRuntimeConfig({ HOST: "0.0.0.0" }).host).toBe("0.0.0.0");
+  });
+
   it("serves health and public config", async () => {
     const vault = await createTempVault();
     const baseUrl = await startTestServer(vault.rootPath);

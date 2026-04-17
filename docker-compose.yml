@@ -1,0 +1,38 @@
+services:
+  vault-api:
+    build:
+      context: .
+      target: vault-api
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3077
+      VAULT_ROOT: /vault
+      GIT_SNAPSHOT_ENABLED: ${GIT_SNAPSHOT_ENABLED:-false}
+    ports:
+      - "3077:3077"
+    volumes:
+      - ${OBSIDIAN_VAULT_PATH:-./examples/sample-vault}:/vault
+    restart: unless-stopped
+
+  whatsapp-gateway:
+    build:
+      context: .
+      target: whatsapp-gateway
+    environment:
+      HOST: 0.0.0.0
+      WHATSAPP_GATEWAY_PORT: 3088
+      WHATSAPP_RESTRICTED_MODE: ${WHATSAPP_RESTRICTED_MODE:-true}
+      WHATSAPP_ALLOWED_SENDERS: ${WHATSAPP_ALLOWED_SENDERS:-}
+      WHATSAPP_SESSION_FILE: /data/session-state.json
+      WHATSAPP_MESSAGE_STORE_FILE: /data/messages.json
+      WHATSAPP_MESSAGE_STORE_MAX_RECORDS: ${WHATSAPP_MESSAGE_STORE_MAX_RECORDS:-500}
+      WHATSAPP_RATE_LIMIT_WINDOW_MS: ${WHATSAPP_RATE_LIMIT_WINDOW_MS:-60000}
+      WHATSAPP_RATE_LIMIT_MAX_MESSAGES: ${WHATSAPP_RATE_LIMIT_MAX_MESSAGES:-20}
+    ports:
+      - "3088:3088"
+    volumes:
+      - whatsapp-data:/data
+    restart: unless-stopped
+
+volumes:
+  whatsapp-data:

@@ -6,6 +6,7 @@ import type { MessageRecordStore } from "../../application/message-record-store.
 export interface AdminServerOptions {
   engine: WhatsAppEnginePort;
   messageStore?: MessageRecordStore;
+  host?: string;
   port?: number;
 }
 
@@ -25,7 +26,7 @@ export function createWhatsAppAdminServer(options: AdminServerOptions) {
 
 export function startWhatsAppAdminServer(options: AdminServerOptions) {
   const server = createWhatsAppAdminServer(options);
-  server.listen(options.port ?? 3088, "127.0.0.1");
+  server.listen(options.port ?? 3088, options.host ?? "127.0.0.1");
   return server;
 }
 

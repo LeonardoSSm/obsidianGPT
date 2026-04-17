@@ -1,4 +1,5 @@
 export interface WhatsAppGatewayConfig {
+  host: string;
   port: number;
   restrictedMode: boolean;
   allowedSenders: string[];
@@ -13,6 +14,7 @@ export function loadConfig(
   env: Record<string, string | undefined> = process.env,
 ): WhatsAppGatewayConfig {
   return {
+    host: env["HOST"] ?? "127.0.0.1",
     port: parsePositiveInteger(env["WHATSAPP_GATEWAY_PORT"], 3088),
     restrictedMode: env["WHATSAPP_RESTRICTED_MODE"] !== "false",
     allowedSenders: parseCsv(env["WHATSAPP_ALLOWED_SENDERS"]),
